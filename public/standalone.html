@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarkItDown Local</title>
+<meta name="description" content="Standalone offline single-file converter for PDF, Word, PowerPoint, Excel, ODS, ODT, RTF, EPUB, ZIP, HTML, MHTML, CSV, TSV, JSON, XML, EML, ICS, VCF, images, and text to Markdown.">
+<style>
+:root{--bg:#e9edf2;--panel:#f8fafc;--ink:#18212d;--mute:#5b6878;--line:#cbd3dd;--acc:#1e4fd8;--acc-ink:#fff;--ok:#17724a;--bad:#b3261e;--warn:#a16207;--code:#fff;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202b;--ink:#e6ebf2;--mute:#97a3b3;--line:#2c3746;--acc:#6d9bff;--acc-ink:#0c1220;--ok:#5fd39a;--bad:#ff8a80;--warn:#facc15;--code:#0f141b}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font:700 22px var(--serif);margin:0}header span{color:var(--mute);font-size:13px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 1fr}
+aside{overflow:auto;padding:18px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+section.out{min-width:0;display:flex;flex-direction:column;padding:18px 22px;gap:12px}
+@media(max-width:820px){main{grid-template-columns:1fr;overflow:auto}aside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}section.out{min-height:70vh}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px 14px;text-align:center;background:var(--panel);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over,.drop:focus-visible{border-color:var(--acc);outline:0}.drop.over{background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.drop b{display:block;font:600 17px var(--serif)}.drop small{color:var(--mute)}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input[type=text],input[type=password],textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+textarea{font-family:var(--mono);font-size:13px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-size:14px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600;padding:4px 0}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink);font-size:14px}.chk input{margin-top:4px}
+.hint{font-size:12.5px;color:var(--mute);margin:4px 0}
+.dep{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;margin-top:6px}.dep i{font-style:normal;color:var(--ok)}
+ul.q{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
+ul.q li{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:14px}
+ul.q li.sel{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+ul.q .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st{font-size:12.5px;color:var(--mute)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar .sp{flex:1}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.tabs button{border:0;border-radius:0;background:transparent}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.view{flex:1;min-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--code)}
+pre#raw{margin:0;padding:16px;font:13px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;tab-size:4}
+#prev{padding:6px 24px 24px;font-family:var(--serif);font-size:16.5px;line-height:1.65;max-width:78ch}
+#prev h1,#prev h2,#prev h3{font-family:var(--serif);line-height:1.25}#prev img{max-width:100%}
+#prev pre{background:var(--bg);padding:12px;border-radius:6px;overflow:auto;font:13px var(--mono)}#prev code{font:0.88em var(--mono);background:var(--bg);padding:1px 4px;border-radius:3px}#prev pre code{background:none;padding:0}
+#prev table{border-collapse:collapse;display:block;overflow:auto;font:14px var(--sans)}#prev th,#prev td{border:1px solid var(--line);padding:5px 10px}#prev th{background:var(--bg)}
+#prev blockquote{margin:1em 0;padding-left:14px;border-left:3px solid var(--line);color:var(--mute)}#prev a{color:var(--acc)}
+.empty{padding:40px 24px;color:var(--mute);max-width:52ch}
+.meta{font-size:13px;color:var(--mute)}
+#fail{padding:18px 22px}#fail h3{margin:0 0 6px;font:700 18px var(--serif);color:var(--bad)}#fail p{margin:6px 0}.fix{margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg);font-size:14px}
+details.logs{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 12px}details.logs>summary{padding:0}
+#logList{max-height:34vh;overflow:auto;margin-top:8px}.le{padding:6px 0;border-top:1px solid var(--line);font-size:13px;white-space:pre-wrap;word-break:break-word}
+.le .lv{font-weight:700;margin:0 4px}.le.error .lv{color:var(--bad)}.le.warning .lv{color:var(--warn)}.le.info .lv{color:var(--ok)}.le b{font-weight:400;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><h1>MarkItDown Local</h1><span>100% offline single-file converter — double-click to run in any browser</span></header>
+<main>
+<aside>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose files">
+    <b>Drop files here</b>
+    <small>PDF, DOCX, DOC, ODT, RTF, PPTX, XLSX, ODS, EPUB, ZIP, HTML, MHTML, CSV, TSV, JSON, XML, EML, ICS, VCF, images, code &amp; text</small>
+    <input id="file" type="file" multiple hidden>
+  </div>
+  <div>
+    <label for="paste">Or paste content</label>
+    <textarea id="paste" rows="5" placeholder="Paste HTML, CSV, TSV, JSON, XML, or plain text."></textarea>
+    <button id="goPaste" style="margin-top:6px">Convert pasted content</button>
+  </div>
+  <details>
+    <summary>Format hints</summary>
+    <label for="o_ext">File extension</label><input id="o_ext" type="text" placeholder=".html">
+    <label for="o_charset">Charset</label><input id="o_charset" type="text" placeholder="utf-8">
+    <label class="chk"><input id="o_keep" type="checkbox"><span>Keep embedded images (data URIs)</span></label>
+  </details>
+  <details>
+    <summary>Describe images with AI (optional)</summary>
+    <p class="hint">Works with any OpenAI-compatible server. Leave Model empty to stay 100% offline.</p>
+    <label for="o_llm_model">Model</label><input id="o_llm_model" type="text" placeholder="gpt-4o or llava">
+    <label for="o_llm_url">Base URL</label><input id="o_llm_url" type="text" placeholder="http://localhost:11434/v1">
+    <label for="o_llm_key">API key (this tab only)</label><input id="o_llm_key" type="password" autocomplete="off">
+    <label for="o_llm_prompt">Prompt (optional)</label><textarea id="o_llm_prompt" rows="2"></textarea>
+  </details>
+  <details>
+    <summary>Supported offline formats</summary>
+    <div class="dep">
+      <i>PDF</i><i>DOCX</i><i>DOC</i><i>ODT</i><i>RTF</i><i>PPTX</i><i>XLSX</i><i>ODS</i><i>EPUB</i><i>ZIP</i>
+      <i>HTML</i><i>MHTML</i><i>CSV</i><i>TSV</i><i>JSON/JSONL</i><i>IPYNB</i><i>XML/RSS/Atom</i>
+      <i>EML/MSG</i><i>ICS</i><i>VCF</i><i>SVG/Images</i><i>TXT/Code</i>
+    </div>
+  </details>
+</aside>
+
+<section class="out">
+  <ul class="q" id="queue" aria-label="Conversions"></ul>
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Output view"><button id="tRaw" aria-pressed="true">Markdown</button><button id="tPrev" aria-pressed="false">Preview</button></div>
+    <span class="meta" id="meta"></span><span class="sp"></span>
+    <button id="copy" disabled>Copy</button>
+    <button id="dl" class="go" disabled>Download .md</button>
+    <button id="dlAll" disabled>Download all (.zip)</button>
+  </div>
+  <div class="view">
+    <pre id="raw" hidden></pre>
+    <div id="prev" hidden></div>
+    <div id="fail" hidden></div>
+    <div class="empty" id="empty"><b>Nothing converted yet.</b><br>Drop any file on the left to convert it to Markdown right here in your browser—nothing leaves your computer.</div>
+  </div>
+  <details class="logs" id="logs"><summary>Logs <span id="logN"></span></summary>
+    <div class="bar" style="margin-top:8px"><button id="logCopy">Copy log</button><button id="logClr">Clear</button></div>
+    <div id="logList"></div>
+  </details>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let items = [], sel = null, view = "raw", nextId = 0, logs = [];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const td = new TextDecoder("utf-8", { fatal: false });
+const te = new TextEncoder();
+
+function log(level, source, message) {
+  const now = new Date();
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(x => String(x).padStart(2, "0")).join(":");
+  logs.push({ time, level, source, message });
+  if (logs.length > 200) logs.shift();
+  $("logN").textContent = `(${logs.length})`;
+  $("logList").innerHTML = logs.slice().reverse().map(e =>
+    `<div class="le ${e.level}"><b>${esc(e.time)}</b><span class="lv">${e.level}</span>${esc(e.source)}: ${esc(e.message)}</div>`
+  ).join("") || '<p class="hint">No log entries yet.</p>';
+}
+
+const SAVED = ["o_ext","o_charset","o_llm_model","o_llm_url","o_llm_prompt"];
+try {
+  const s = JSON.parse(localStorage.getItem("mid_local") || "{}");
+  SAVED.forEach(k => { if (s[k] != null) $(k).value = s[k]; });
+  $("o_keep").checked = !!s.keep;
+} catch {}
+function getOpts() {
+  const o = {
+    extension: $("o_ext").value.trim(),
+    charset: $("o_charset").value.trim(),
+    keepDataUris: $("o_keep").checked,
+    llmModel: $("o_llm_model").value.trim(),
+    llmUrl: $("o_llm_url").value.trim(),
+    llmKey: $("o_llm_key").value,
+    llmPrompt: $("o_llm_prompt").value.trim(),
+  };
+  try { const s = { keep: o.keepDataUris }; SAVED.forEach(k => s[k] = $(k).value); localStorage.setItem("mid_local", JSON.stringify(s)); } catch {}
+  return o;
+}
+
+function truncateDataUris(md, keep) {
+  if (keep || !md) return md;
+  return md.replace(/data:([a-zA-Z0-9.+/-]+)(;[a-zA-Z0-9=._-]+)*;base64,[A-Za-z0-9+/=]{80,}/g, (_, m) => `data:${m};base64...`);
+}
+function decodeText(bytes, charset) {
+  if (!bytes || !bytes.length) return "";
+  if (charset) {
+    try { return new TextDecoder(charset.trim().toLowerCase(), { fatal: false }).decode(bytes).replace(/^\uFEFF/, ""); } catch {}
+  }
+  if (bytes.length >= 2) {
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes).replace(/^\uFEFF/, "");
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes).replace(/^\uFEFF/, "");
+  }
+  const utf8 = td.decode(bytes).replace(/^\uFEFF/, "");
+  const len = Math.min(utf8.length, 4096);
+  let bad = 0;
+  for (let i = 0; i < len; i++) if (utf8.charCodeAt(i) === 0xfffd) bad++;
+  if (len > 0 && bad / len > 0.02) {
+    try { return new TextDecoder("windows-1252").decode(bytes); } catch {}
+  }
+  return utf8;
+}
+function escCell(v) { return String(v ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "\\|").trim(); }
+function rowsToTable(rows) {
+  if (!rows || !rows.length) return "";
+  const w = rows.reduce((m, r) => Math.max(m, r.length), 0);
+  if (!w) return "";
+  const line = r => "| " + Array.from({ length: w }, (_, i) => escCell(r[i] ?? "")).join(" | ") + " |";
+  return [line(rows[0]), "| " + Array(w).fill("---").join(" | ") + " |", ...rows.slice(1).map(line)].join("\n");
+}
+function extOf(name) {
+  const c = (name || "").split(/[?#]/)[0];
+  const i = c.lastIndexOf(".");
+  return i > c.lastIndexOf("/") ? c.slice(i).toLowerCase() : "";
+}
+function dirnamePosix(p) { const i = p.lastIndexOf("/"); return i >= 0 ? p.slice(0, i) : ""; }
+function joinPosix(base, rel) {
+  const out = [];
+  for (const part of (base ? base + "/" + rel : rel).split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+function extractReadableStrings(bytes, minLen = 6) {
+  const slice = bytes.subarray(0, Math.min(bytes.length, 2 * 1024 * 1024));
+  const ascii = [], u16 = [];
+  let r = "";
+  for (let i = 0; i < slice.length; i++) {
+    const b = slice[i];
+    if ((b >= 32 && b <= 126) || b === 9) r += String.fromCharCode(b);
+    else { if (r.trim().length >= minLen) ascii.push(r.trim()); r = ""; }
+  }
+  if (r.trim().length >= minLen) ascii.push(r.trim());
+  let ur = "";
+  for (let i = 0; i + 1 < slice.length; i += 2) {
+    if (slice[i + 1] === 0 && slice[i] >= 32 && slice[i] <= 126) ur += String.fromCharCode(slice[i]);
+    else { if (ur.trim().length >= minLen) u16.push(ur.trim()); ur = ""; }
+  }
+  if (ur.trim().length >= minLen) u16.push(ur.trim());
+  const pick = u16.length > ascii.length / 2 ? u16 : ascii;
+  return pick.filter(s => !/^(Root Entry|WordDocument|CompObj|SummaryInformation|Normal\.dot|Times New Roman|Calibri|Arial)/i.test(s)).slice(0, 500).join("\n\n").trim();
+}
+
+async function inflateBytes(comp, format) {
+  const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream(format));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function readZip(bytes) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Not a valid ZIP archive.");
+  const count = dv.getUint16(eocd + 10, true);
+  let ptr = dv.getUint32(eocd + 16, true);
+  const files = new Map();
+  for (let n = 0; n < count && ptr + 46 <= bytes.length; n++) {
+    if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = dv.getUint16(ptr + 10, true);
+    const compSize = dv.getUint32(ptr + 20, true);
+    const nameLen = dv.getUint16(ptr + 28, true);
+    const extraLen = dv.getUint16(ptr + 30, true);
+    const commentLen = dv.getUint16(ptr + 32, true);
+    const localOff = dv.getUint32(ptr + 42, true);
+    const name = td.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+    files.set(name, {
+      name, dir: name.endsWith("/"),
+      async bytes() {
+        const lName = dv.getUint16(localOff + 26, true);
+        const lExtra = dv.getUint16(localOff + 28, true);
+        const comp = bytes.subarray(localOff + 30 + lName + lExtra, localOff + 30 + lName + lExtra + compSize);
+        if (method === 0) return comp.slice();
+        if (method === 8) return inflateBytes(comp, "deflate-raw");
+        throw new Error(`Unsupported compression method ${method}`);
+      },
+      async text() { return td.decode(await this.bytes()); }
+    });
+  }
+  return files;
+}
+
+function htmlNodeToMd(node, ctx) {
+  if (node.nodeType === 3) return node.nodeValue.replace(/\s+/g, " ");
+  if (node.nodeType !== 1) return "";
+  const tag = node.tagName.toLowerCase();
+  if (["script","style","noscript","iframe","template","head","meta","link"].includes(tag)) return "";
+  const inner = () => Array.from(node.childNodes).map(c => htmlNodeToMd(c, ctx)).join("");
+  if (/^h[1-6]$/.test(tag)) { const t = inner().trim().replace(/\n+/g, " "); return t ? `\n\n${"#".repeat(Number(tag[1]))} ${t}\n\n` : ""; }
+  if (tag === "br") return "  \n";
+  if (tag === "hr") return "\n\n---\n\n";
+  if (tag === "p") { const t = inner().trim(); return t ? `\n\n${t}\n\n` : ""; }
+  if (tag === "strong" || tag === "b") { const t = inner().trim(); return t ? `**${t}**` : ""; }
+  if (tag === "em" || tag === "i") { const t = inner().trim(); return t ? `*${t}*` : ""; }
+  if (tag === "del" || tag === "s" || tag === "strike") { const t = inner().trim(); return t ? `~~${t}~~` : ""; }
+  if (tag === "code") {
+    if (node.parentElement?.tagName.toLowerCase() === "pre") return node.textContent;
+    return node.textContent ? "`" + node.textContent.replace(/`/g, "\\`") + "`" : "";
+  }
+  if (tag === "pre") {
+    const code = node.querySelector("code");
+    const lang = code ? ((code.className || "").match(/language-([\w+-]+)/) || [])[1] || "" : "";
+    return `\n\n\`\`\`${lang}\n${(code ? code.textContent : node.textContent).replace(/\n$/, "")}\n\`\`\`\n\n`;
+  }
+  if (tag === "blockquote") { const t = inner().trim(); return t ? "\n\n" + t.split("\n").map(l => "> " + l).join("\n") + "\n\n" : ""; }
+  if (tag === "a") {
+    const href = (node.getAttribute("href") || "").trim(), lbl = inner().trim() || href;
+    return (!href || href.startsWith("javascript:")) ? lbl : `[${lbl}](${href})`;
+  }
+  if (tag === "img") {
+    let src = (node.getAttribute("src") || "").trim();
+    if (!src) return "";
+    if (!ctx.keepDataUris) src = truncateDataUris(src, false);
+    return `![${(node.getAttribute("alt") || "").trim()}](${src})`;
+  }
+  if (tag === "ul" || tag === "ol") {
+    const ord = tag === "ol"; let idx = 1; const out = [];
+    for (const ch of node.children) {
+      if (ch.tagName.toLowerCase() !== "li") continue;
+      const pfx = "  ".repeat(ctx.depth) + (ord ? `${idx++}. ` : "- ");
+      out.push(pfx + htmlNodeToMd(ch, { ...ctx, depth: ctx.depth + 1 }).trim().replace(/\n\n+/g, "\n" + "  ".repeat(ctx.depth + 1)));
+    }
+    return out.length ? "\n\n" + out.join("\n") + "\n\n" : "";
+  }
+  if (tag === "table") {
+    const rows = [];
+    node.querySelectorAll("tr").forEach(tr => {
+      if (tr.closest("table") !== node) return;
+      const cells = Array.from(tr.children).filter(c => /^(th|td)$/i.test(c.tagName)).map(c => htmlNodeToMd(c, ctx).trim().replace(/\s+/g, " "));
+      if (cells.length) rows.push(cells);
+    });
+    const tbl = rowsToTable(rows);
+    return tbl ? `\n\n${tbl}\n\n` : "";
+  }
+  if (["div","section","article","main","header","footer","figure","figcaption"].includes(tag)) {
+    const t = inner().trim();
+    return t ? `\n\n${t}\n\n` : "";
+  }
+  return inner();
+}
+function convertHtml(html, keepDataUris) {
+  const doc = new DOMParser().parseFromString(html || "", "text/html");
+  const title = (doc.querySelector("title")?.textContent || "").trim() || null;
+  const md = htmlNodeToMd(doc.body || doc.documentElement, { keepDataUris, depth: 0 }).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { markdown: truncateDataUris(md, keepDataUris), title };
+}
+function decodeQP(s) {
+  return s.replace(/=\r?\n/g, "").replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+function convertMhtml(text, keepDataUris) {
+  const m = text.match(/Content-Type:\s*text\/html[\s\S]*?\r?\n\r?\n([\s\S]*?)(?:\r?\n--|\s*$)/i);
+  if (m) return convertHtml(/quoted-printable/i.test(m[0].slice(0, 300)) ? decodeQP(m[1]) : m[1], keepDataUris);
+  return convertHtml(text, keepDataUris);
+}
+function convertEml(raw, keepDataUris) {
+  const idx = raw.search(/\r?\n\r?\n/);
+  const hdr = idx >= 0 ? raw.slice(0, idx) : raw;
+  let body = idx >= 0 ? raw.slice(idx).replace(/^\r?\n\r?\n/, "") : "";
+  const h = k => (hdr.match(new RegExp(`^${k}:\\s*(.+?)(?=\\r?\\n[^ \\t]|$)`, "ims")) || [])[1]?.replace(/\r?\n[ \t]+/g, " ").trim() || "";
+  const subject = h("Subject"), from = h("From"), to = h("To"), date = h("Date");
+  const parts = [];
+  if (subject) parts.push(`# ${subject}`);
+  if (from) parts.push(`**From:** ${from}`);
+  if (to) parts.push(`**To:** ${to}`);
+  if (date) parts.push(`**Date:** ${date}`);
+  if (/Content-Type:\s*text\/plain/i.test(body)) {
+    const m = body.match(/Content-Type:\s*text\/plain[\s\S]*?\r?\n\r?\n([\s\S]*?)(?:\r?\n--|$)/i);
+    if (m) body = m[1];
+  } else if (/Content-Type:\s*text\/html/i.test(body)) {
+    const m = body.match(/Content-Type:\s*text\/html[\s\S]*?\r?\n\r?\n([\s\S]*?)(?:\r?\n--|$)/i);
+    if (m) body = convertHtml(m[1], keepDataUris).markdown;
+  }
+  if (/quoted-printable/i.test(hdr) || /quoted-printable/i.test(body.slice(0, 400))) body = decodeQP(body);
+  if (body.trim()) parts.push(body.trim());
+  return { markdown: parts.join("\n\n").trim(), title: subject || null };
+}
+function convertRtf(raw) {
+  let rtf = raw.replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|pict|header|footer|object|themedata|colorschememapping|datastore)[\s\S]*?\}/gi, "");
+  let out = "", i = 0, skip = 0;
+  while (i < rtf.length) {
+    const c = rtf[i];
+    if (c === "{" || c === "}") { i++; continue; }
+    if (c === "\\") {
+      const n = rtf[++i];
+      if (!n) break;
+      if (n === "\\" || n === "{" || n === "}") { if (!skip) out += n; i++; }
+      else if (n === "'") {
+        const code = parseInt(rtf.slice(i + 1, i + 3), 16);
+        if (!Number.isNaN(code) && !skip) out += String.fromCharCode(code);
+        i += 3;
+      } else if (n === "~") { out += " "; i++; }
+      else if (n === "\n" || n === "\r") { out += "\n"; i++; }
+      else if (n === "*") {
+        let d = 1; i++;
+        while (i < rtf.length && d > 0) { if (rtf[i] === "{") d++; else if (rtf[i] === "}") d--; i++; }
+      } else {
+        const m = rtf.slice(i).match(/^([a-zA-Z]+)(-?\d+)?\s?/);
+        if (m) {
+          i += m[0].length;
+          if (m[1] === "par" || m[1] === "line") out += "\n";
+          else if (m[1] === "tab") out += "\t";
+          else if (m[1] === "u" && m[2] != null) { const cp = Number(m[2]); out += String.fromCharCode(cp < 0 ? cp + 65536 : cp); skip = 1; }
+        } else i++;
+      }
+      continue;
+    }
+    if (c === "\r" || c === "\n") { i++; continue; }
+    if (skip > 0) { skip--; i++; continue; }
+    out += c; i++;
+  }
+  return { markdown: out.replace(/\n{3,}/g, "\n\n").trim(), title: null };
+}
+function detectDelimiter(text) {
+  const sample = text.split(/\r?\n/).slice(0, 10).join("\n");
+  let best = ",", max = -1;
+  for (const d of [",", ";", "\t", "|"]) {
+    const n = sample.split(d).length - 1;
+    if (n > max) { max = n; best = d; }
+  }
+  return best;
+}
+function parseCsv(text, delimiter) {
+  const sep = delimiter || detectDelimiter(text);
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else {
+      if (c === '"' && field === "") inQ = true;
+      else if (c === sep) { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        if (row.some(x => x.trim() !== "")) rows.push(row);
+        row = [];
+      } else field += c;
+    }
+  }
+  if (field !== "" || row.length) { row.push(field); if (row.some(x => x.trim() !== "")) rows.push(row); }
+  return rows;
+}
+function parseXml(str) { return new DOMParser().parseFromString(str, "application/xml"); }
+function byLocal(root, name) { return Array.from(root.getElementsByTagName("*")).filter(el => el.localName === name); }
+function directLocal(root, name) { return Array.from(root.children).filter(el => el.localName === name); }
+
+async function convertDocx(zip, keepDataUris) {
+  const docEntry = zip.get("word/document.xml");
+  if (!docEntry) throw new Error("Missing word/document.xml");
+  const xml = parseXml(await docEntry.text());
+  const rels = new Map();
+  const relEntry = zip.get("word/_rels/document.xml.rels");
+  if (relEntry) for (const r of byLocal(parseXml(await relEntry.text()), "Relationship")) rels.set(r.getAttribute("Id"), r.getAttribute("Target"));
+  const renderRun = r => {
+    let txt = "";
+    for (const ch of r.childNodes) {
+      if (ch.nodeType !== 1) continue;
+      if (ch.localName === "t") txt += ch.textContent;
+      else if (ch.localName === "tab") txt += "\t";
+      else if (ch.localName === "br") txt += "\n";
+    }
+    if (!txt) return "";
+    const rPr = directLocal(r, "rPr")[0];
+    if (rPr) {
+      const off = el => el && (el.getAttribute("w:val") === "0" || el.getAttribute("w:val") === "false");
+      if (directLocal(rPr, "strike")[0] && !off(directLocal(rPr, "strike")[0])) txt = `~~${txt}~~`;
+      if (directLocal(rPr, "i")[0] && !off(directLocal(rPr, "i")[0])) txt = `*${txt}*`;
+      if (directLocal(rPr, "b")[0] && !off(directLocal(rPr, "b")[0])) txt = `**${txt}**`;
+    }
+    return txt;
+  };
+  const renderP = p => {
+    let out = "";
+    for (const ch of p.childNodes) {
+      if (ch.nodeType !== 1) continue;
+      if (ch.localName === "r") out += renderRun(ch);
+      else if (ch.localName === "hyperlink") {
+        const url = rels.get(ch.getAttribute("r:id") || ch.getAttribute("id"));
+        const lbl = byLocal(ch, "r").map(renderRun).join("");
+        out += url ? `[${lbl || url}](${url})` : lbl;
+      }
+    }
+    const text = out.trim();
+    if (!text) return "";
+    const pPr = directLocal(p, "pPr")[0];
+    if (pPr) {
+      const val = directLocal(pPr, "pStyle")[0]?.getAttribute("w:val") || "";
+      const hm = val.match(/^Heading([1-6])$/i);
+      if (hm) return `${"#".repeat(Number(hm[1]))} ${text}`;
+      if (/^Title$/i.test(val)) return `# ${text}`;
+      if (directLocal(pPr, "numPr").length) return `- ${text}`;
+    }
+    return text;
+  };
+  const body = byLocal(xml, "body")[0];
+  if (!body) return { markdown: "", title: null };
+  const parts = []; let title = null;
+  for (const ch of body.children) {
+    if (ch.localName === "p") { const l = renderP(ch); if (l) { if (!title && l.startsWith("# ")) title = l.slice(2).trim(); parts.push(l); } }
+    else if (ch.localName === "tbl") {
+      const rows = directLocal(ch, "tr").map(tr => directLocal(tr, "tc").map(tc => directLocal(tc, "p").map(renderP).filter(Boolean).join(" "))).filter(r => r.length);
+      if (rows.length) parts.push(rowsToTable(rows));
+    }
+  }
+  return { markdown: truncateDataUris(parts.join("\n\n").trim(), keepDataUris), title };
+}
+async function convertOdt(zip) {
+  const entry = zip.get("content.xml");
+  if (!entry) return { markdown: "", title: null };
+  const xml = parseXml(await entry.text());
+  const textRoot = byLocal(xml, "text")[0];
+  if (!textRoot) return { markdown: "", title: null };
+  const parts = [];
+  for (const ch of textRoot.children) {
+    if (ch.localName === "h") { const lvl = Math.min(Math.max(Number(ch.getAttribute("text:outline-level") || 1), 1), 6); const t = ch.textContent.trim(); if (t) parts.push(`${"#".repeat(lvl)} ${t}`); }
+    else if (ch.localName === "p") { const t = ch.textContent.trim(); if (t) parts.push(t); }
+    else if (ch.localName === "list") { for (const li of byLocal(ch, "list-item")) { const t = li.textContent.trim(); if (t) parts.push(`- ${t}`); } }
+    else if (ch.localName === "table") {
+      const rows = directLocal(ch, "table-row").map(tr => directLocal(tr, "table-cell").map(tc => tc.textContent.trim())).filter(r => r.some(Boolean));
+      if (rows.length) parts.push(rowsToTable(rows));
+    }
+  }
+  return { markdown: parts.join("\n\n").trim(), title: null };
+}
+function parsePptxXml(xmlStr) {
+  const xml = parseXml(xmlStr), parts = [];
+  for (const tbl of byLocal(xml, "tbl")) {
+    const rows = directLocal(tbl, "tr").map(tr => directLocal(tr, "tc").map(tc => byLocal(tc, "t").map(t => t.textContent).join("").trim())).filter(r => r.length);
+    if (rows.length) parts.push(rowsToTable(rows));
+  }
+  for (const sp of byLocal(xml, "sp")) {
+    const phType = byLocal(sp, "ph")[0]?.getAttribute("type") || "";
+    const paras = byLocal(sp, "p").filter(p => !p.parentElement?.closest?.("tbl")).map(p => byLocal(p, "t").map(t => t.textContent).join("").trim()).filter(Boolean);
+    if (paras.length) parts[phType === "title" || phType === "ctrTitle" ? "unshift" : "push"](phType === "title" || phType === "ctrTitle" ? `# ${paras.join(" ")}` : paras.join("\n"));
+  }
+  return parts.join("\n\n").trim();
+}
+async function convertPptx(zip) {
+  const keys = Array.from(zip.keys()).filter(k => /^ppt\/slides\/slide(\d+)\.xml$/i.test(k)).sort((a, b) => Number(a.match(/slide(\d+)/i)[1]) - Number(b.match(/slide(\d+)/i)[1]));
+  const sections = [];
+  for (const key of keys) {
+    const num = key.match(/slide(\d+)/i)[1];
+    const md = parsePptxXml(await zip.get(key).text());
+    const block = [`<!-- Slide number: ${num} -->`];
+    if (md) block.push(md);
+    const ne = zip.get(`ppt/notesSlides/notesSlide${num}.xml`);
+    if (ne) { const nmd = parsePptxXml(await ne.text()).replace(/^\d+$/, "").trim(); if (nmd) block.push(`### Notes:\n${nmd}`); }
+    sections.push(block.join("\n"));
+  }
+  return { markdown: sections.join("\n\n").trim(), title: null };
+}
+function colIdx(ref) {
+  const m = (ref || "").match(/^([A-Z]+)/i); if (!m) return 0;
+  let i = 0; for (const ch of m[1].toUpperCase()) i = i * 26 + (ch.charCodeAt(0) - 64); return i - 1;
+}
+async function convertXlsx(zip) {
+  const shared = [];
+  const ss = zip.get("xl/sharedStrings.xml");
+  if (ss) for (const si of byLocal(parseXml(await ss.text()), "si")) shared.push(byLocal(si, "t").map(t => t.textContent).join(""));
+  const rels = new Map();
+  const re = zip.get("xl/_rels/workbook.xml.rels");
+  if (re) for (const r of byLocal(parseXml(await re.text()), "Relationship")) rels.set(r.getAttribute("Id"), r.getAttribute("Target"));
+  const parts = [];
+  const wb = zip.get("xl/workbook.xml");
+  if (wb) for (const s of byLocal(parseXml(await wb.text()), "sheet")) {
+    let target = rels.get(s.getAttribute("r:id") || s.getAttribute("id"))?.replace(/^\/+/, "");
+    if (!target) continue;
+    if (!target.startsWith("xl/")) target = joinPosix("xl", target);
+    const e = zip.get(target); if (!e) continue;
+    const rows = [];
+    for (const rowEl of byLocal(parseXml(await e.text()), "row")) {
+      const row = []; let nc = 0;
+      for (const c of directLocal(rowEl, "c")) {
+        const col = c.getAttribute("r") ? colIdx(c.getAttribute("r")) : nc; nc = col + 1;
+        const t = c.getAttribute("t") || "", v = directLocal(c, "v")[0];
+        row[col] = t === "s" ? (shared[Number(v?.textContent)] ?? "") : t === "inlineStr" ? byLocal(c, "t").map(x => x.textContent).join("") : t === "b" ? (v?.textContent === "1" ? "TRUE" : "FALSE") : (v?.textContent ?? "");
+      }
+      if (row.some(x => String(x ?? "").trim() !== "")) rows.push(row);
+    }
+    if (rows.length) parts.push(`## ${s.getAttribute("name") || "Sheet"}\n\n${rowsToTable(rows)}`);
+  }
+  return { markdown: parts.join("\n\n").trim(), title: null };
+}
+async function convertOds(zip) {
+  const e = zip.get("content.xml"); if (!e) return { markdown: "", title: null };
+  const parts = [];
+  for (const tbl of byLocal(parseXml(await e.text()), "table")) {
+    const rows = [];
+    for (const tr of directLocal(tbl, "table-row")) {
+      const row = [];
+      for (const tc of directLocal(tr, "table-cell")) {
+        const rep = Math.min(Number(tc.getAttribute("table:number-columns-repeated") || 1), 64);
+        const txt = byLocal(tc, "p").map(p => p.textContent).join(" ").trim();
+        for (let i = 0; i < rep; i++) row.push(txt);
+      }
+      while (row.length && !row[row.length - 1]) row.pop();
+      if (row.length) rows.push(row);
+    }
+    if (rows.length) parts.push(`## ${tbl.getAttribute("table:name") || "Sheet"}\n\n${rowsToTable(rows)}`);
+  }
+  return { markdown: parts.join("\n\n").trim(), title: null };
+}
+async function convertEpub(zip, keepDataUris) {
+  const cont = zip.get("META-INF/container.xml");
+  const opfPath = cont ? byLocal(parseXml(await cont.text()), "rootfile")[0]?.getAttribute("full-path") : null;
+  const parts = []; let title = null;
+  if (opfPath && zip.get(opfPath)) {
+    const dir = dirnamePosix(opfPath), opf = parseXml(await zip.get(opfPath).text());
+    title = byLocal(opf, "title")[0]?.textContent?.trim() || null;
+    if (title) parts.push(`**Title:** ${title}`);
+    const manifest = new Map();
+    for (const it of byLocal(opf, "item")) manifest.set(it.getAttribute("id"), decodeURIComponent(it.getAttribute("href") || ""));
+    for (const ref of byLocal(opf, "itemref")) {
+      const href = manifest.get(ref.getAttribute("idref")), e = href ? zip.get(joinPosix(dir, href)) : null;
+      if (e) { const r = convertHtml(await e.text(), keepDataUris); if (r.markdown) parts.push(r.markdown); }
+    }
+  } else {
+    for (const k of Array.from(zip.keys()).filter(x => /\.x?html?$/i.test(x)).sort()) {
+      const r = convertHtml(await zip.get(k).text(), keepDataUris); if (r.markdown) parts.push(r.markdown);
+    }
+  }
+  return { markdown: parts.join("\n\n").trim(), title };
+}
+function decodePdfLit(s) {
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\" && i + 1 < s.length) {
+      const n = s[++i];
+      if (n === "n") out += "\n"; else if (n === "r") out += "\r"; else if (n === "t") out += "\t";
+      else if (/[0-7]/.test(n)) { let o = n; while (o.length < 3 && /[0-7]/.test(s[i + 1] || "")) o += s[++i]; out += String.fromCharCode(parseInt(o, 8)); }
+      else out += n;
+    } else out += s[i];
+  }
+  return out;
+}
+function decodeHexPdf(hex, cmap) {
+  const c = hex.replace(/\s+/g, "");
+  let out = "";
+  const step = cmap.size && cmap.has(c.slice(0, 4).toUpperCase()) ? 4 : 2;
+  for (let i = 0; i < c.length; i += step) {
+    const k = c.slice(i, i + step).toUpperCase();
+    out += cmap.get(k) || String.fromCharCode(parseInt(k, 16) || 32);
+  }
+  return out;
+}
+function parseCMap(text, cmap) {
+  let m;
+  const bc = /beginbfchar([\s\S]*?)endbfchar/g;
+  while ((m = bc.exec(text))) {
+    let p; const pr = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    while ((p = pr.exec(m[1]))) {
+      let v = ""; for (let i = 0; i < p[2].length; i += 4) v += String.fromCodePoint(parseInt(p[2].slice(i, i + 4), 16));
+      cmap.set(p[1].toUpperCase(), v);
+    }
+  }
+  const br = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = br.exec(text))) {
+    let r; const rr = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    while ((r = rr.exec(m[1]))) {
+      const s = parseInt(r[1], 16), e = parseInt(r[2], 16), d = parseInt(r[3], 16);
+      for (let c = s; c <= e && c - s < 512; c++) cmap.set(c.toString(16).toUpperCase().padStart(r[1].length, "0"), String.fromCodePoint(d + (c - s)));
+    }
+  }
+}
+function findSub(hay, needle, from = 0) {
+  outer: for (let i = from; i <= hay.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+async function convertPdf(bytes) {
+  const sTok = te.encode("stream"), eTok = te.encode("endstream");
+  const latin1 = new TextDecoder("latin1").decode(bytes);
+  const tm = latin1.match(/\/Title\s*\(([^()\\]*(?:\\.[^()\\]*)*)\)/);
+  const title = tm ? decodePdfLit(tm[1]).trim() || null : null;
+  const cmap = new Map(), streams = [];
+  let pos = 0;
+  while (pos < bytes.length) {
+    const s = findSub(bytes, sTok, pos); if (s < 0) break;
+    let ds = s + 6; if (bytes[ds] === 13 && bytes[ds + 1] === 10) ds += 2; else if (bytes[ds] === 10 || bytes[ds] === 13) ds += 1; else { pos = s + 6; continue; }
+    const e = findSub(bytes, eTok, ds); if (e < 0) break;
+    let de = e; if (bytes[de - 1] === 10) de--; if (bytes[de - 1] === 13) de--;
+    const hdr = new TextDecoder("latin1").decode(bytes.subarray(Math.max(0, s - 512), s));
+    const raw = bytes.subarray(ds, de);
+    let txt = "";
+    try {
+      if (/\/FlateDecode\b/.test(hdr)) {
+        try { txt = new TextDecoder("latin1").decode(await inflateBytes(raw, "deflate")); }
+        catch { txt = new TextDecoder("latin1").decode(await inflateBytes(raw, "deflate-raw")); }
+      } else if (!/\/DCTDecode|\/JPXDecode|\/CCITTFaxDecode|\/JBIG2Decode/.test(hdr)) {
+        txt = new TextDecoder("latin1").decode(raw);
+      }
+    } catch {}
+    if (txt) { if (txt.includes("beginbfchar") || txt.includes("beginbfrange")) parseCMap(txt, cmap); streams.push(txt); }
+    pos = e + 9;
+  }
+  const out = [];
+  for (const s of streams) {
+    if (!s.includes("BT") || !s.includes("ET")) continue;
+    const btRe = /BT\b([\s\S]*?)\bET\b/g; let bm; const lines = [];
+    while ((bm = btRe.exec(s))) {
+      const tr = /\[((?:[^\]\\]|\\.)*)\]\s*TJ|\(((?:[^()\\]|\\.|(?:\([^()]*\)))*)\)\s*(?:Tj|'|")|<([0-9a-fA-F\s]+)>\s*(?:Tj|'|")|(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+T[dD]|T\*/g;
+      let t, line = "";
+      while ((t = tr.exec(bm[1]))) {
+        if (t[1] != null) {
+          const ar = /\(((?:[^()\\]|\\.)*)\)|<([0-9a-fA-F\s]+)>|(-?\d+(?:\.\d+)?)/g; let a;
+          while ((a = ar.exec(t[1]))) {
+            if (a[1] != null) line += decodePdfLit(a[1]);
+            else if (a[2] != null) line += decodeHexPdf(a[2], cmap);
+            else if (a[3] != null && Number(a[3]) < -160) line += " ";
+          }
+        } else if (t[2] != null) line += decodePdfLit(t[2]);
+        else if (t[3] != null) line += decodeHexPdf(t[3], cmap);
+        else if (t[5] != null) { if (Math.abs(Number(t[5])) > 2) { if (line.trim()) lines.push(line.trim()); line = ""; } else if (line && !line.endsWith(" ")) line += " "; }
+        else { if (line.trim()) lines.push(line.trim()); line = ""; }
+      }
+      if (line.trim()) lines.push(line.trim());
+    }
+    if (lines.length) out.push(lines.join("\n"));
+  }
+  return { markdown: out.join("\n\n").trim(), title };
+}
+function convertXml(text, keepDataUris) {
+  const xml = parseXml(text), root = xml.documentElement?.localName?.toLowerCase();
+  if (root === "rss" && byLocal(xml, "channel")[0]) {
+    const ch = byLocal(xml, "channel")[0], title = directLocal(ch, "title")[0]?.textContent?.trim() || null, parts = [];
+    if (title) parts.push(`# ${title}`);
+    for (const it of directLocal(ch, "item")) {
+      const t = directLocal(it, "title")[0]?.textContent?.trim() || "", l = directLocal(it, "link")[0]?.textContent?.trim() || "";
+      if (t || l) parts.push(t && l ? `## [${t}](${l})` : `## ${t}`);
+      const d = directLocal(it, "description")[0]?.textContent?.trim();
+      if (d) parts.push(convertHtml(d, keepDataUris).markdown);
+    }
+    return { markdown: parts.join("\n\n").trim(), title };
+  }
+  if (root === "feed") {
+    const title = directLocal(xml.documentElement, "title")[0]?.textContent?.trim() || null, parts = [];
+    if (title) parts.push(`# ${title}`);
+    for (const e of directLocal(xml.documentElement, "entry")) {
+      const t = directLocal(e, "title")[0]?.textContent?.trim() || "";
+      const lk = directLocal(e, "link")[0], l = lk?.getAttribute("href") || lk?.textContent?.trim() || "";
+      if (t || l) parts.push(t && l ? `## [${t}](${l})` : `## ${t}`);
+      const b = directLocal(e, "content")[0]?.textContent || directLocal(e, "summary")[0]?.textContent;
+      if (b) parts.push(convertHtml(b, keepDataUris).markdown);
+    }
+    return { markdown: parts.join("\n\n").trim(), title };
+  }
+  return { markdown: `\`\`\`xml\n${text.trim()}\n\`\`\``, title: null };
+}
+function convertIcs(text) {
+  const events = text.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VEVENT/i).slice(1);
+  if (!events.length) return text.trim();
+  return events.map(ev => {
+    const f = k => (ev.match(new RegExp(`^${k}(?:;[^:]*)?:(.*)$`, "im")) || [])[1]?.trim() || "";
+    return [`## ${f("SUMMARY") || "Event"}`, f("DTSTART") && `- **Start:** ${f("DTSTART")}`, f("DTEND") && `- **End:** ${f("DTEND")}`, f("LOCATION") && `- **Location:** ${f("LOCATION")}`, f("DESCRIPTION") && `\n${f("DESCRIPTION").replace(/\\n/g, "\n")}`].filter(Boolean).join("\n");
+  }).join("\n\n");
+}
+function convertVcf(text) {
+  const cards = text.replace(/\r?\n[ \t]/g, "").split(/BEGIN:VCARD/i).slice(1);
+  if (!cards.length) return text.trim();
+  return cards.map(c => {
+    const f = k => (c.match(new RegExp(`^${k}(?:;[^:]*)?:(.*)$`, "im")) || [])[1]?.trim() || "";
+    return [`## ${f("FN") || "Contact"}`, f("ORG") && `- **Organization:** ${f("ORG")}`, f("EMAIL") && `- **Email:** ${f("EMAIL")}`, f("TEL") && `- **Phone:** ${f("TEL")}`].filter(Boolean).join("\n");
+  }).join("\n\n");
+}
+function imageInfo(bytes, ext) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  try {
+    if (bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50) return { format: "PNG", width: dv.getUint32(16), height: dv.getUint32(20) };
+    if (bytes.length >= 10 && String.fromCharCode(bytes[0], bytes[1], bytes[2]) === "GIF") return { format: "GIF", width: dv.getUint16(6, true), height: dv.getUint16(8, true) };
+    if (bytes.length >= 26 && bytes[0] === 0x42 && bytes[1] === 0x4d) return { format: "BMP", width: dv.getInt32(18, true), height: Math.abs(dv.getInt32(22, true)) };
+    if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+      let i = 2; while (i + 9 < bytes.length) {
+        if (bytes[i] !== 0xff) { i++; continue; }
+        const m = bytes[i + 1]; if (m === 0xc0 || m === 0xc1 || m === 0xc2) return { format: "JPEG", height: dv.getUint16(i + 5), width: dv.getUint16(i + 7) };
+        if (m === 0xd9 || m === 0xda) break; i += 2 + dv.getUint16(i + 2);
+      }
+      return { format: "JPEG" };
+    }
+  } catch {}
+  return { format: ext.replace(/^\./, "").toUpperCase() || "IMAGE" };
+}
+async function callVision(bytes, mime, opts) {
+  if (!opts.llmModel) return null;
+  let bin = ""; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  const r = await fetch(`${(opts.llmUrl || "https://api.openai.com/v1").replace(/\/+$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(opts.llmKey ? { Authorization: `Bearer ${opts.llmKey}` } : {}) },
+    body: JSON.stringify({ model: opts.llmModel, messages: [{ role: "user", content: [{ type: "text", text: opts.llmPrompt || "Describe this image and transcribe any visible text." }, { type: "image_url", image_url: { url: `data:${mime};base64,${btoa(bin)}` } }] }] })
+  });
+  if (!r.ok) throw new Error(`AI request failed (HTTP ${r.status})`);
+  return (await r.json())?.choices?.[0]?.message?.content?.trim() || null;
+}
+
+function detectExt(bytes, name, hintExt) {
+  let ext = (hintExt || "").trim().toLowerCase();
+  if (ext && !ext.startsWith(".")) ext = "." + ext;
+  if (ext) return ext;
+  ext = extOf(name); if (ext) return ext;
+  const h = new TextDecoder("latin1").decode(bytes.subarray(0, Math.min(bytes.length, 64)));
+  if (h.includes("%PDF-")) return ".pdf";
+  if (h.startsWith("{\\rtf")) return ".rtf";
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return ".zip";
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return ".ole";
+  if (bytes[0] === 0x89 && bytes[1] === 0x50) return ".png";
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return ".jpg";
+  const s = td.decode(bytes.subarray(0, Math.min(bytes.length, 1024))).trimStart();
+  if (/^<!doctype\s+html|^<(html|body|div|table|h[1-6]|p)[\s>]/i.test(s)) return ".html";
+  if (/^<\?xml|^<(rss|feed|opml)[\s>]/i.test(s)) return ".xml";
+  if (/^BEGIN:VCALENDAR/i.test(s)) return ".ics";
+  if (/^BEGIN:VCARD/i.test(s)) return ".vcf";
+  if (/^[\[{]/.test(s)) return ".json";
+  return "";
+}
+
+async function convertBytes(bytes, name, opts, depth = 0) {
+  const started = performance.now();
+  let ext = detectExt(bytes, name, depth === 0 ? opts.extension : "");
+  let res;
+
+  if ([".zip",".jar",".docx",".pptx",".ppsx",".pptm",".xlsx",".xlsm",".ods",".odt",".epub"].includes(ext)) {
+    const zip = await readZip(bytes);
+    if (ext === ".zip" || ext === ".jar") {
+      if (zip.has("word/document.xml")) ext = ".docx";
+      else if (zip.has("ppt/presentation.xml")) ext = ".pptx";
+      else if (zip.has("xl/workbook.xml")) ext = ".xlsx";
+      else if (zip.has("META-INF/container.xml")) ext = ".epub";
+      else if (zip.has("content.xml")) ext = ".odt";
+    }
+    if (ext === ".docx") res = await convertDocx(zip, opts.keepDataUris);
+    else if (ext === ".odt") res = await convertOdt(zip);
+    else if (ext === ".pptx" || ext === ".ppsx" || ext === ".pptm") res = await convertPptx(zip);
+    else if (ext === ".xlsx" || ext === ".xlsm") res = await convertXlsx(zip);
+    else if (ext === ".ods") res = await convertOds(zip);
+    else if (ext === ".epub") res = await convertEpub(zip, opts.keepDataUris);
+    else {
+      if (depth > 2) return { markdown: "*Skipped nested ZIP.*", title: null, seconds: 0 };
+      const parts = [`Content from \`${name}\`:`]; let n = 0;
+      for (const [k, e] of Array.from(zip.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
+        if (e.dir || k.startsWith("__MACOSX/")) continue;
+        if (++n > 100) { parts.push("*…truncated after 100 files.*"); break; }
+        try {
+          const sub = await convertBytes(await e.bytes(), k, { ...opts, extension: "" }, depth + 1);
+          parts.push(`## File: ${k}\n\n${sub.markdown}`);
+        } catch (err) { parts.push(`## File: ${k}\n\n*Could not convert: ${err.message}*`); }
+      }
+      res = { markdown: parts.join("\n\n").trim(), title: null };
+    }
+  } else if (ext === ".pdf") res = await convertPdf(bytes);
+  else if (ext === ".rtf") res = convertRtf(decodeText(bytes, opts.charset || "windows-1252"));
+  else if (ext === ".html" || ext === ".htm" || ext === ".xhtml") res = convertHtml(decodeText(bytes, opts.charset), opts.keepDataUris);
+  else if (ext === ".mht" || ext === ".mhtml") res = convertMhtml(decodeText(bytes, opts.charset), opts.keepDataUris);
+  else if (ext === ".eml") res = convertEml(decodeText(bytes, opts.charset), opts.keepDataUris);
+  else if (ext === ".ics") res = { markdown: convertIcs(decodeText(bytes, opts.charset)), title: null };
+  else if (ext === ".vcf") res = { markdown: convertVcf(decodeText(bytes, opts.charset)), title: null };
+  else if (ext === ".csv") res = { markdown: rowsToTable(parseCsv(decodeText(bytes, opts.charset))), title: null };
+  else if (ext === ".tsv") res = { markdown: rowsToTable(parseCsv(decodeText(bytes, opts.charset), "\t")), title: null };
+  else if (ext === ".json" || ext === ".jsonl" || ext === ".ndjson") {
+    const raw = decodeText(bytes, opts.charset); let pretty = raw;
+    try { pretty = JSON.stringify(JSON.parse(raw), null, 2); } catch {}
+    res = { markdown: `\`\`\`json\n${pretty}\n\`\`\``, title: null };
+  } else if (ext === ".ipynb") {
+    try {
+      const nb = JSON.parse(decodeText(bytes, opts.charset)), lang = nb?.metadata?.kernelspec?.language || "python", parts = [];
+      for (const c of nb.cells || []) {
+        const src = Array.isArray(c.source) ? c.source.join("") : String(c.source || "");
+        if (src.trim()) parts.push(c.cell_type === "code" ? `\`\`\`${lang}\n${src.replace(/\n$/, "")}\n\`\`\`` : src.trim());
+      }
+      res = { markdown: parts.join("\n\n").trim(), title: null };
+    } catch { res = { markdown: decodeText(bytes, opts.charset), title: null }; }
+  } else if (ext === ".xml" || ext === ".rss" || ext === ".atom" || ext === ".opml") res = convertXml(decodeText(bytes, opts.charset), opts.keepDataUris);
+  else if (ext === ".svg") {
+    const xml = parseXml(decodeText(bytes, opts.charset)), title = byLocal(xml, "title")[0]?.textContent?.trim() || null;
+    const parts = [title && `ImageTitle: ${title}`, byLocal(xml, "desc")[0]?.textContent?.trim(), byLocal(xml, "text").map(t => t.textContent.trim()).filter(Boolean).join("\n")].filter(Boolean);
+    res = { markdown: parts.join("\n\n") || `Format: SVG\nFileSize: ${bytes.length.toLocaleString()} bytes`, title };
+  } else if ([".png",".jpg",".jpeg",".gif",".webp",".bmp",".ico",".tif",".tiff"].includes(ext)) {
+    const info = imageInfo(bytes, ext), parts = [`Format: ${info.format}`];
+    if (info.width && info.height) parts.push(`ImageSize: ${info.width}x${info.height}`);
+    parts.push(`FileSize: ${bytes.length.toLocaleString()} bytes`);
+    const cap = await callVision(bytes, ext === ".jpg" ? "image/jpeg" : `image/${ext.slice(1)}`, opts);
+    if (cap) parts.push(`\n# Description:\n${cap}`);
+    res = { markdown: parts.join("\n"), title: null };
+  } else if ([".doc",".msg",".ole",".ppt"].includes(ext)) {
+    res = { markdown: extractReadableStrings(bytes) || `# ${name}\n\n- **Size:** ${bytes.length.toLocaleString()} bytes`, title: null };
+  } else {
+    let nulls = 0; const lim = Math.min(bytes.length, 2048);
+    for (let i = 0; i < lim; i++) if (bytes[i] === 0) nulls++;
+    res = (lim > 0 && nulls / lim < 0.05)
+      ? { markdown: decodeText(bytes, opts.charset), title: null }
+      : { markdown: extractReadableStrings(bytes, 8) || `# ${name}\n\n- **Type:** ${ext || "binary"}\n- **Size:** ${bytes.length.toLocaleString()} bytes`, title: null };
+  }
+
+  return { markdown: truncateDataUris(res.markdown || "", opts.keepDataUris), title: res.title || null, seconds: Number(((performance.now() - started) / 1000).toFixed(2)) };
+}
+
+async function processJob(name, getBytes) {
+  const it = { id: ++nextId, name, status: "run", markdown: "" };
+  items.push(it); sel = it.id; draw();
+  try {
+    const bytes = await getBytes();
+    const out = await convertBytes(bytes, name, getOpts());
+    Object.assign(it, out, { status: "ok" });
+    if (!out.markdown.trim()) { it.warning = "No text found"; log("warning", name, "Finished, but no text was found."); }
+    else log("info", name, `Converted ${bytes.length.toLocaleString()} bytes in ${out.seconds} s.`);
+  } catch (err) {
+    Object.assign(it, { status: "bad", error: err.message || String(err), hint: "Try setting the extension or charset under Format hints." });
+    log("error", name, it.error); $("logs").open = true;
+  }
+  draw();
+}
+async function handleFiles(files) { for (const f of files) await processJob(f.name, async () => new Uint8Array(await f.arrayBuffer())); }
+const drop = $("drop");
+drop.onclick = () => $("file").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
+$("file").onchange = e => { handleFiles([...e.target.files]); e.target.value = ""; };
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => handleFiles([...e.dataTransfer.files]));
+$("goPaste").onclick = () => {
+  const t = $("paste").value; if (!t.trim()) return $("paste").focus();
+  const ext = getOpts().extension || (/^\s*</.test(t) ? ".html" : /^\s*[\[{]/.test(t) ? ".json" : ".txt");
+  processJob(`Pasted content (${ext})`, async () => te.encode(t));
+};
+
+const cur = () => items.find(i => i.id === sel);
+function draw() {
+  const q = $("queue"); q.innerHTML = "";
+  items.forEach(it => {
+    const li = document.createElement("li"); if (it.id === sel) li.className = "sel";
+    li.innerHTML = `<span class="nm" title="${esc(it.name)}">${esc(it.name)}</span><span class="st ${it.status}">${it.status === "run" ? "Converting…" : it.status === "ok" ? it.seconds + " s" : "Failed"}</span>`;
+    li.onclick = () => { sel = it.id; draw(); }; q.appendChild(li);
+  });
+  const c = cur(), ok = c && c.status === "ok";
+  $("copy").disabled = $("dl").disabled = !ok; $("dlAll").disabled = !items.some(i => i.status === "ok");
+  $("empty").hidden = !!c; $("raw").hidden = !c || view !== "raw" || !ok; $("prev").hidden = !c || view !== "prev" || !ok; $("fail").hidden = !(c && c.status === "bad");
+  $("meta").textContent = ok ? `${c.markdown.length.toLocaleString()} characters${c.title ? " · " + c.title : ""}${c.warning ? " · " + c.warning : ""}` : "";
+  if (c && c.status === "bad") { $("fail").innerHTML = `<h3>Conversion failed</h3><p>${esc(c.error)}</p><div class="fix"><b>What to try:</b> ${esc(c.hint)}</div>`; return; }
+  if (c && c.status === "run") { $("raw").hidden = false; $("raw").textContent = "Converting…"; return; }
+  if (ok) { $("raw").textContent = c.markdown; if (view === "prev") $("prev").innerHTML = renderMd(c.markdown); }
+}
+$("tRaw").onclick = () => { view = "raw"; $("tRaw").setAttribute("aria-pressed", true); $("tPrev").setAttribute("aria-pressed", false); draw(); };
+$("tPrev").onclick = () => { view = "prev"; $("tPrev").setAttribute("aria-pressed", true); $("tRaw").setAttribute("aria-pressed", false); draw(); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(cur().markdown); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy", 1400); } catch {} };
+const mdName = n => (n.replace(/[\\/:*?"<>|\s]+/g, "_").replace(/\.[A-Za-z0-9]{1,8}$/, "").slice(0, 80) || "output") + ".md";
+function save(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+$("dl").onclick = () => save(mdName(cur().name), new Blob([cur().markdown], { type: "text/markdown;charset=utf-8" }));
+$("dlAll").onclick = () => {
+  const used = {}, files = items.filter(i => i.status === "ok").map(i => { let nm = mdName(i.name); if (used[nm]) nm = nm.replace(/\.md$/, "_" + (++used[nm]) + ".md"); else used[nm] = 1; return [nm, i.markdown]; });
+  save("markitdown-output.zip", makeZip(files));
+};
+$("logClr").onclick = () => { logs = []; $("logN").textContent = "(0)"; $("logList").innerHTML = '<p class="hint">No log entries yet.</p>'; };
+$("logCopy").onclick = async () => { try { await navigator.clipboard.writeText(logs.map(e => `${e.time} ${e.level.toUpperCase()} ${e.source}: ${e.message}`).join("\n")); $("logCopy").textContent = "Copied"; setTimeout(() => $("logCopy").textContent = "Copy log", 1400); } catch {} };
+
+function makeZip(files) {
+  const T = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = b => { let c = ~0; for (const x of b) c = T[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  const parts = [], cd = []; let off = 0;
+  for (const [nm, txt] of files) {
+    const nb = te.encode(nm), d = te.encode(txt), c = crc(d), h = new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[12,0x21,2],[14,c,4],[18,d.length,4],[22,d.length,4],[26,nb.length,2]].forEach(([o,v,s]) => s === 4 ? h.setUint32(o,v,true) : h.setUint16(o,v,true));
+    parts.push(h.buffer, nb, d);
+    const e = new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[12,0x21,2],[16,c,4],[20,d.length,4],[24,d.length,4],[28,nb.length,2],[42,off,4]].forEach(([o,v,s]) => s === 4 ? e.setUint32(o,v,true) : e.setUint16(o,v,true));
+    cd.push(e.buffer, nb); off += 30 + nb.length + d.length;
+  }
+  const cs = cd.reduce((a, b) => a + b.byteLength, 0), z = new DataView(new ArrayBuffer(22));
+  z.setUint32(0,0x06054b50,true); z.setUint16(8,files.length,true); z.setUint16(10,files.length,true); z.setUint32(12,cs,true); z.setUint32(16,off,true);
+  return new Blob([...parts, ...cd, z.buffer], { type: "application/zip" });
+}
+function inl(s) {
+  const code = []; s = s.replace(/`([^`]+)`/g, (_, c) => "\u0000" + (code.push(c) - 1) + "\u0000");
+  s = esc(s).replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)[^)]*\)/g, '<img alt="$1" src="$2">').replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)[^)]*\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/~~([^~]+)~~/g, "<del>$1</del>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, "$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => "<code>" + esc(code[i]) + "</code>");
+}
+function renderMd(src) {
+  const L = src.replace(/\r/g, "").split("\n"), o = []; let i = 0;
+  while (i < L.length) {
+    let l = L[i], m;
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; o.push("<pre><code>" + esc(b.join("\n")) + "</code></pre>"); continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)/))) { o.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { o.push("<hr>"); i++; continue; }
+    if (/^>/.test(l)) { const b = []; while (i < L.length && /^>/.test(L[i])) b.push(L[i++].replace(/^>\s?/, "")); o.push("<blockquote>" + renderMd(b.join("\n")) + "</blockquote>"); continue; }
+    if (/^\|.*\|\s*$/.test(l) && /^\|?\s*:?-{2,}/.test(L[i + 1] || "")) {
+      const row = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inl(c.trim())), h = row(l); i += 2; const b = [];
+      while (i < L.length && /^\|/.test(L[i])) b.push(row(L[i++]));
+      o.push("<table><thead><tr>" + h.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>" + b.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("") + "</tbody></table>"); continue;
+    }
+    if ((m = l.match(/^(\s*)([-*+]|\d+[.)])\s+/))) {
+      const ord = /\d/.test(m[2]), b = [];
+      while (i < L.length && (/^(\s*)([-*+]|\d+[.)])\s+/.test(L[i]) || (/^\s+\S/.test(L[i]) && b.length))) b.push(L[i++].replace(/^\s*([-*+]|\d+[.)])\s+/, "").replace(/^\s+/, ""));
+      o.push((ord ? "<ol>" : "<ul>") + b.map(x => "<li>" + inl(x) + "</li>").join("") + (ord ? "</ol>" : "</ul>")); continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s)/.test(L[i])) p.push(L[i++]);
+    o.push("<p>" + inl(p.join(" ")) + "</p>");
+  }
+  return o.join("\n");
+}
+draw();
+</script>
+</body>
+</html>

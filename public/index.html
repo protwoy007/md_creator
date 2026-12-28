@@ -8,13 +8,15 @@
 <meta property="og:title" content="MarkItDown">
 <meta property="og:description" content="Convert PDF, Word, PowerPoint, Excel, images, HTML, CSV, JSON, EPUB, ZIP, and more to Markdown in your browser.">
 <style>
-:root{--bg:#e9edf2;--panel:#f8fafc;--ink:#18212d;--mute:#5b6878;--line:#cbd3dd;--acc:#1e4fd8;--acc-ink:#fff;--ok:#17724a;--bad:#b3261e;--code:#fff;
+:root{--bg:#e9edf2;--panel:#f8fafc;--ink:#18212d;--mute:#5b6878;--line:#cbd3dd;--acc:#1e4fd8;--acc-ink:#fff;--ok:#17724a;--bad:#b3261e;--warn:#a16207;--code:#fff;
 --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202b;--ink:#e6ebf2;--mute:#97a3b3;--line:#2c3746;--acc:#6d9bff;--acc-ink:#0c1220;--ok:#5fd39a;--bad:#ff8a80;--code:#0f141b}}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--panel:#18202b;--ink:#e6ebf2;--mute:#97a3b3;--line:#2c3746;--acc:#6d9bff;--acc-ink:#0c1220;--ok:#5fd39a;--bad:#ff8a80;--warn:#facc15;--code:#0f141b}}
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);display:flex;flex-direction:column}
-header{display:flex;align-items:baseline;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
-h1{font:700 22px var(--serif);margin:0}header span{color:var(--mute);font-size:13px}
+header{display:flex;align-items:baseline;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font:700 22px var(--serif);margin:0}header span{color:var(--mute);font-size:13px}header .sp{flex:1}
+header a{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none}
+header a:hover{border-color:var(--acc)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,400px) 1fr}
 aside{overflow:auto;padding:18px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
 section.out{min-width:0;display:flex;flex-direction:column;padding:18px 22px;gap:12px}
@@ -23,7 +25,7 @@ section.out{min-width:0;display:flex;flex-direction:column;padding:18px 22px;gap
 .drop:hover,.drop.over,.drop:focus-visible{border-color:var(--acc);outline:0}.drop.over{background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
 .drop b{display:block;font:600 17px var(--serif)}.drop small{color:var(--mute)}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-input[type=text],input[type=password],input[type=url],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+input[type=text],input[type=password],input[type=url],textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
 textarea{font-family:var(--mono);font-size:13px;resize:vertical}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row{display:flex;gap:8px}.row>*{flex:1}.row>button{flex:none}
@@ -33,7 +35,7 @@ button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);fon
 details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600;padding:4px 0}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink);font-size:14px}.chk input{margin-top:4px}
 .hint{font-size:12.5px;color:var(--mute);margin:4px 0}
-.dep{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}.dep i{font-style:normal}.dep .y{color:var(--ok)}.dep .n{color:var(--mute);text-decoration:line-through}
+.dep{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;margin-top:6px}.dep i{font-style:normal;color:var(--ok)}
 ul.q{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
 ul.q li{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer;font-size:14px}
 ul.q li.sel{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
@@ -47,21 +49,28 @@ pre#raw{margin:0;padding:16px;font:13px/1.55 var(--mono);white-space:pre-wrap;wo
 #prev pre{background:var(--bg);padding:12px;border-radius:6px;overflow:auto;font:13px var(--mono)}#prev code{font:0.88em var(--mono);background:var(--bg);padding:1px 4px;border-radius:3px}#prev pre code{background:none;padding:0}
 #prev table{border-collapse:collapse;display:block;overflow:auto;font:14px var(--sans)}#prev th,#prev td{border:1px solid var(--line);padding:5px 10px}#prev th{background:var(--bg)}
 #prev blockquote{margin:1em 0;padding-left:14px;border-left:3px solid var(--line);color:var(--mute)}#prev a{color:var(--acc)}
-.empty{padding:40px 24px;color:var(--mute);max-width:46ch}.err{color:var(--bad);padding:16px;white-space:pre-wrap;font:13px var(--mono)}
+.empty{padding:40px 24px;color:var(--mute);max-width:48ch}
 .meta{font-size:13px;color:var(--mute)}
 #fail{padding:18px 22px}#fail h3{margin:0 0 6px;font:700 18px var(--serif);color:var(--bad)}#fail p{margin:6px 0}.fix{margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg);font-size:14px}
 #fail pre,.le pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 var(--mono);background:var(--bg);padding:10px;border-radius:6px;max-height:260px;overflow:auto}
 details.logs{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 12px}details.logs>summary{padding:0}
 #logList{max-height:34vh;overflow:auto;margin-top:8px}.le{padding:6px 0;border-top:1px solid var(--line);font-size:13px;white-space:pre-wrap;word-break:break-word}
-.le .lv{font-weight:700;margin:0 4px}.le.error .lv{color:var(--bad)}.le.warning .lv{color:#a16207}.le.info .lv{color:var(--ok)}.le b{font-weight:400;color:var(--mute)}
+.le .lv{font-weight:700;margin:0 4px}.le.error .lv{color:var(--bad)}.le.warning .lv{color:var(--warn)}.le.info .lv{color:var(--ok)}.le b{font-weight:400;color:var(--mute)}
 </style>
 </head>
 <body>
-<header><h1>MarkItDown</h1><span id="ver">Convert documents to Markdown on this computer</span></header>
+<header>
+  <h1>MarkItDown</h1>
+  <span>Convert files, URLs, and text to Markdown</span>
+  <span class="sp"></span>
+  <a href="/download/local-app" download="markitdown-local.html">Download offline .html</a>
+  <a href="/download/local-server" download="markitdown-local-server.zip">Download local server (.zip)</a>
+</header>
 <main>
 <aside>
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose files">
-    <b>Drop files here</b><small>or click to choose. PDF, Word, PowerPoint, Excel, images, audio, HTML, CSV, JSON, EPUB, ZIP, and more</small>
+    <b>Drop files here</b>
+    <small>or click to choose. PDF, Word, PowerPoint, Excel, ODS, ODT, RTF, HTML, MHTML, CSV, TSV, JSON, XML, RSS, EPUB, ZIP, EML, ICS, VCF, images, code &amp; more</small>
     <input id="file" type="file" multiple hidden>
   </div>
   <div>
@@ -70,41 +79,22 @@ details.logs{border:1px solid var(--line);border-radius:8px;background:var(--pan
   </div>
   <div>
     <label for="paste">Or paste content</label>
-    <textarea id="paste" rows="4" placeholder="Paste HTML, CSV, JSON, or text. Set the file type under Format hints."></textarea>
+    <textarea id="paste" rows="4" placeholder="Paste HTML, CSV, JSON, XML, or plain text."></textarea>
     <button id="goPaste" style="margin-top:6px">Convert pasted content</button>
   </div>
 
   <details>
     <summary>Format hints</summary>
-    <p class="hint">Only needed when the type can’t be detected, like pasted content.</p>
+    <p class="hint">Only needed when the type can’t be detected automatically.</p>
     <label for="o_ext">File extension</label><input id="o_ext" type="text" placeholder=".html">
     <label for="o_mime">MIME type</label><input id="o_mime" type="text" placeholder="text/html">
     <label for="o_charset">Charset</label><input id="o_charset" type="text" placeholder="utf-8">
-    <label class="chk"><input id="o_keep" type="checkbox"><span>Keep embedded images (data URIs) in the output<br><span class="hint">Off by default; they are shortened.</span></span></label>
-  </details>
-
-  <details>
-    <summary>Conversion engine</summary>
-    <label for="engine">Use</label>
-    <select id="engine"><option value="local">Offline converters (default)</option><option value="docintel">Azure Document Intelligence</option><option value="cu">Azure Content Understanding</option></select>
-    <div data-eng="docintel" hidden>
-      <label for="o_di_ep">Endpoint</label><input id="o_di_ep" type="text">
-      <label for="o_di_model">Model ID</label><input id="o_di_model" type="text" placeholder="prebuilt-layout">
-      <label for="o_di_feat">Add-ons (comma-separated, or none)</label><input id="o_di_feat" type="text" placeholder="barcodes, formulas, keyValuePairs">
-      <label for="o_di_fields">Query fields (billable add-on)</label><input id="o_di_fields" type="text">
-      <p class="hint">Sign-in uses your Azure environment (for example, <code>az login</code>). Files are sent to Azure.</p>
-    </div>
-    <div data-eng="cu" hidden>
-      <label for="o_cu_ep">Endpoint</label><input id="o_cu_ep" type="text">
-      <label for="o_cu_an">Analyzer ID (optional)</label><input id="o_cu_an" type="text">
-      <label for="o_cu_ft">File types (optional)</label><input id="o_cu_ft" type="text" placeholder="pdf,jpeg,mp4">
-      <p class="hint">Sign-in uses your Azure environment. Files are sent to Azure.</p>
-    </div>
+    <label class="chk"><input id="o_keep" type="checkbox"><span>Keep embedded images (data URIs)<br><span class="hint">Off by default; they are shortened.</span></span></label>
   </details>
 
   <details>
     <summary>Describe images and OCR with an AI model</summary>
-    <p class="hint">Needs <code>pip install openai</code>. Works with any OpenAI-compatible server. Image data is sent to that server. Leave the model empty to turn this off.</p>
+    <p class="hint">Optional. Works with any OpenAI-compatible server. Leave Model empty to keep everything local.</p>
     <label for="o_llm_model">Model</label><input id="o_llm_model" type="text" placeholder="gpt-4o">
     <label for="o_llm_url">Base URL (optional)</label><input id="o_llm_url" type="text" placeholder="http://localhost:11434/v1">
     <label for="o_llm_key">API key (kept in this tab only)</label><input id="o_llm_key" type="password" autocomplete="off">
@@ -112,10 +102,12 @@ details.logs{border:1px solid var(--line);border-radius:8px;background:var(--pan
   </details>
 
   <details>
-    <summary>Plugins and installed support</summary>
-    <label class="chk"><input id="o_plugins" type="checkbox"><span>Use third-party plugins<br><span class="hint" id="plug">Checking…</span></span></label>
-    <div class="dep" id="deps"></div>
-    <p class="hint">Missing a format? Install extras with <code>pip install "markitdown[all]"</code>.</p>
+    <summary>Supported formats</summary>
+    <div class="dep">
+      <i>PDF</i><i>DOCX</i><i>DOC</i><i>ODT</i><i>RTF</i><i>PPTX</i><i>XLSX</i><i>XLS</i><i>XLSB</i><i>ODS</i>
+      <i>CSV</i><i>TSV</i><i>HTML</i><i>MHTML</i><i>XML/RSS/Atom</i><i>JSON/JSONL</i><i>IPYNB</i>
+      <i>EPUB</i><i>ZIP</i><i>EML/MSG</i><i>ICS</i><i>VCF</i><i>SVG/Images</i><i>Audio metadata</i><i>TXT/Code</i>
+    </div>
   </details>
 </aside>
 
@@ -124,37 +116,35 @@ details.logs{border:1px solid var(--line);border-radius:8px;background:var(--pan
   <div class="bar">
     <div class="tabs" role="group" aria-label="Output view"><button id="tRaw" aria-pressed="true">Markdown</button><button id="tPrev" aria-pressed="false">Preview</button></div>
     <span class="meta" id="meta"></span><span class="sp"></span>
-    <button id="copy" disabled>Copy</button><button id="dl" class="go" disabled>Download .md</button><button id="dlAll" disabled>Download all (.zip)</button>
+    <button id="copy" disabled>Copy</button>
+    <button id="dl" class="go" disabled>Download .md</button>
+    <button id="dlAll" disabled>Download all (.zip)</button>
   </div>
-  <div class="view"><pre id="raw" hidden></pre><div id="prev" hidden></div>
+  <div class="view">
+    <pre id="raw" hidden></pre>
+    <div id="prev" hidden></div>
     <div id="fail" hidden></div>
-    <div class="empty" id="empty"><b>Nothing converted yet.</b><br>Add a file, an address, or pasted content on the left. The Markdown appears here, and nothing leaves this computer unless you choose a cloud engine or AI model.</div></div>
+    <div class="empty" id="empty"><b>Nothing converted yet.</b><br>Drop any file, enter a URL, or paste content on the left to convert it to Markdown.</div>
+  </div>
   <details class="logs" id="logs"><summary>Logs <span id="logN"></span></summary>
-    <div class="bar" style="margin-top:8px"><button id="logRef">Refresh</button><button id="logCopy">Copy log</button><button id="logClr">Clear</button><span class="meta" id="logFile"></span></div>
-    <div id="logList"></div></details>
+    <div class="bar" style="margin-top:8px"><button id="logRef">Refresh</button><button id="logCopy">Copy log</button><button id="logClr">Clear</button></div>
+    <div id="logList"></div>
+  </details>
 </section>
 </main>
 <script>
 const $=id=>document.getElementById(id);let items=[],sel=null,view="raw",n=0;
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SAVED=["o_ext","o_mime","o_charset","engine","o_di_ep","o_di_model","o_di_feat","o_di_fields","o_cu_ep","o_cu_an","o_cu_ft","o_llm_model","o_llm_url","o_llm_prompt"];
-try{const s=JSON.parse(localStorage.getItem("mid")||"{}");SAVED.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$("o_keep").checked=!!s.keep;$("o_plugins").checked=!!s.plug}catch(e){}
-function opts(){const v=id=>$(id).value.trim();const o={engine:$("engine").value,extension:v("o_ext"),mime_type:v("o_mime"),charset:v("o_charset"),keep_data_uris:$("o_keep").checked,plugins:$("o_plugins").checked,
-docintel_endpoint:v("o_di_ep"),docintel_model_id:v("o_di_model"),docintel_features:v("o_di_feat"),docintel_query_fields:v("o_di_fields"),cu_endpoint:v("o_cu_ep"),cu_analyzer:v("o_cu_an"),cu_file_types:v("o_cu_ft"),
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SAVED=["o_ext","o_mime","o_charset","o_llm_model","o_llm_url","o_llm_prompt"];
+try{const s=JSON.parse(localStorage.getItem("mid")||"{}");SAVED.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$("o_keep").checked=!!s.keep}catch(e){}
+function opts(){const v=id=>$(id).value.trim();const o={extension:v("o_ext"),mime_type:v("o_mime"),charset:v("o_charset"),keep_data_uris:$("o_keep").checked,
 llm_model:v("o_llm_model"),llm_base_url:v("o_llm_url"),llm_api_key:$("o_llm_key").value,llm_prompt:v("o_llm_prompt")};
-try{const s={keep:o.keep_data_uris,plug:o.plugins};SAVED.forEach(k=>s[k]=$(k).value);localStorage.setItem("mid",JSON.stringify(s))}catch(e){}return o}
-function syncEngine(){document.querySelectorAll("[data-eng]").forEach(d=>d.hidden=d.dataset.eng!==$("engine").value)}
-$("engine").onchange=syncEngine;syncEngine();
-fetch("/api/info").then(r=>r.json()).then(i=>{$("ver").textContent="Version "+i.version+" · converts documents to Markdown on this computer";
- $("plug").textContent=i.plugins.length?"Installed: "+i.plugins.map(p=>p.name).join(", "):"No third-party plugins installed.";
- $("deps").innerHTML=Object.entries(i.dependencies).map(([k,v])=>`<i class="${v?"y":"n"}" title="${v?"installed":"not installed"}">${k}</i>`).join("");
- if(i.env.docintel_endpoint&&!$("o_di_ep").value)$("o_di_ep").value=i.env.docintel_endpoint;
- if(i.env.cu_endpoint&&!$("o_cu_ep").value)$("o_cu_ep").value=i.env.cu_endpoint}).catch(()=>{});
+try{const s={keep:o.keep_data_uris};SAVED.forEach(k=>s[k]=$(k).value);localStorage.setItem("mid",JSON.stringify(s))}catch(e){}return o}
 
 async function run(it,send){it.status="run";draw();
  try{const r=await send();let j;try{j=await r.json()}catch(e){j={error:"The server sent an unreadable reply (HTTP "+r.status+")."}}
   if(r.ok)Object.assign(it,j,{status:"ok"});else Object.assign(it,{status:"bad",error:j.error||r.statusText,hint:j.hint,details:j.details})}
- catch(e){Object.assign(it,{status:"bad",error:"Could not reach the local server ("+e.message+").",hint:"Check that the server is running, or restart it with: npm run dev",details:""})}
+ catch(e){Object.assign(it,{status:"bad",error:"Could not reach the server ("+e.message+").",hint:"Check that the server is running, or restart it with: npm run dev",details:""})}
  if(it.status==="bad")$("logs").open=true;draw();loadLogs()}
 function add(name){const it={id:++n,name,status:"run",markdown:""};items.push(it);sel=it.id;return it}
 function post(url,headers,body){return fetch(url,{method:"POST",headers,body})}
@@ -175,34 +165,32 @@ function draw(){const q=$("queue");q.innerHTML="";items.forEach(it=>{const li=do
  li.onclick=()=>{sel=it.id;draw()};q.appendChild(li)});
  const c=cur(),ok=c&&c.status==="ok";$("copy").disabled=$("dl").disabled=!ok;$("dlAll").disabled=!items.some(i=>i.status==="ok");
  $("empty").hidden=!!c;$("raw").hidden=!c||view!=="raw"||!ok;$("prev").hidden=!c||view!=="prev"||!ok;
- $("meta").textContent=ok?`${c.markdown.length.toLocaleString()} characters${c.title?" · "+c.title:""}${c.warning?" · "+c.warning+" (see Logs)":""}`:"";
+ $("meta").textContent=ok?`${c.markdown.length.toLocaleString()} characters${c.title?" · "+c.title:""}${c.warning?" · "+c.warning:""}`:"";
  $("fail").hidden=!(c&&c.status==="bad");
  if(c&&c.status==="bad"){$("fail").innerHTML=`<h3>Conversion failed</h3><p>${esc(c.error||"")}</p>${c.hint?`<div class="fix"><b>What to try:</b> ${esc(c.hint)}</div>`:""}${c.details?`<details><summary>Technical details</summary><pre>${esc(c.details)}</pre></details>`:""}`;return}
  if(c&&c.status==="run"){$("raw").hidden=false;$("raw").textContent="Converting…";return}
  if(ok){$("raw").textContent=c.markdown;if(view==="prev")$("prev").innerHTML=md(c.markdown)}}
 $("tRaw").onclick=()=>{view="raw";$("tRaw").setAttribute("aria-pressed",true);$("tPrev").setAttribute("aria-pressed",false);draw()};
 $("tPrev").onclick=()=>{view="prev";$("tPrev").setAttribute("aria-pressed",true);$("tRaw").setAttribute("aria-pressed",false);draw()};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cur().markdown);$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy",1400)}catch(e){$("raw").focus()}};
-const mdName=n=>(n.replace(/^https?:\/\//,"").replace(/[\\/:*?"<>|\s]+/g,"_").replace(/\.[A-Za-z0-9]{1,5}$/,"").slice(0,80)||"output")+".md";
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cur().markdown);$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy",1400)}catch(e){}};
+const mdName=n=>(n.replace(/^https?:\/\//,"").replace(/[\\/:*?"<>|\s]+/g,"_").replace(/\.[A-Za-z0-9]{1,8}$/,"").slice(0,80)||"output")+".md";
 function save(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$("dl").onclick=()=>save(mdName(cur().name),new Blob([cur().markdown],{type:"text/markdown"}));
+$("dl").onclick=()=>save(mdName(cur().name),new Blob([cur().markdown],{type:"text/markdown;charset=utf-8"}));
 $("dlAll").onclick=()=>{const used={},files=items.filter(i=>i.status==="ok").map(i=>{let nm=mdName(i.name);if(used[nm]){nm=nm.replace(/\.md$/,"_"+(++used[nm])+".md")}else used[nm]=1;return[nm,i.markdown]});save("markitdown-output.zip",zip(files))};
 
-/* Minimal store-only ZIP writer */
 function zip(files){const te=new TextEncoder(),T=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
  const crc=b=>{let c=~0;for(const x of b)c=T[(c^x)&255]^(c>>>8);return~c>>>0};const parts=[],cd=[];let off=0;
  for(const[nm,txt]of files){const nb=te.encode(nm),d=te.encode(txt),c=crc(d),h=new DataView(new ArrayBuffer(30));
-  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,0,2],[12,0x21,2],[14,c,4],[18,d.length,4],[22,d.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,s])=>s==4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[12,0x21,2],[14,c,4],[18,d.length,4],[22,d.length,4],[26,nb.length,2]].forEach(([o,v,s])=>s==4?h.setUint32(o,v,true):h.setUint16(o,v,true));
   parts.push(h.buffer,nb,d);const e=new DataView(new ArrayBuffer(46));
-  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,0,2],[14,0x21,2],[16,c,4],[20,d.length,4],[24,d.length,4],[28,nb.length,2],[42,off,4]].forEach(([o,v,s])=>s==4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[12,0x21,2],[16,c,4],[20,d.length,4],[24,d.length,4],[28,nb.length,2],[42,off,4]].forEach(([o,v,s])=>s==4?e.setUint32(o,v,true):e.setUint16(o,v,true));
   cd.push(e.buffer,nb);off+=30+nb.length+d.length}
  const cs=cd.reduce((a,b)=>a+b.byteLength,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
  return new Blob([...parts,...cd,z.buffer],{type:"application/zip"})}
 
-/* Small, safe Markdown renderer: everything is escaped first */
 function inl(s){const code=[];s=s.replace(/`([^`]+)`/g,(_,c)=>"\u0000"+(code.push(c)-1)+"\u0000");s=esc(s);
  s=s.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)[^)]*\)/g,'<img alt="$1" src="$2">').replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)[^)]*\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
- .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,"$1<em>$2</em>").replace(/(^|\W)_([^_\n]+)_(?=\W|$)/g,"$1<em>$2</em>");
+ .replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,"$1<em>$2</em>");
  return s.replace(/\u0000(\d+)\u0000/g,(_,i)=>"<code>"+esc(code[i])+"</code>")}
 function md(src){const L=src.replace(/\r/g,"").split("\n"),o=[];let i=0;
  while(i<L.length){let l=L[i],m;
@@ -217,11 +205,11 @@ function md(src){const L=src.replace(/\r/g,"").split("\n"),o=[];let i=0;
   if(!l.trim()){i++;continue}
   const p=[];while(i<L.length&&L[i].trim()&&!/^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s)/.test(L[i]))p.push(L[i++]);o.push("<p>"+inl(p.join(" "))+"</p>")}
  return o.join("\n")}
-async function loadLogs(){try{const j=await(await fetch("/api/logs")).json();window._logs=j.entries;$("logN").textContent="("+j.entries.length+")";$("logFile").textContent=j.file?"Saved to "+j.file:"";
+async function loadLogs(){try{const j=await(await fetch("/api/logs")).json();window._logs=j.entries;$("logN").textContent="("+j.entries.length+")";
  $("logList").innerHTML=j.entries.slice().reverse().map(e=>`<div class="le ${e.level}"><b>${esc(e.time)}</b><span class="lv">${e.level}</span>${esc(e.source)}: ${esc(e.message)}${e.hint?`<div class="fix">${esc(e.hint)}</div>`:""}${e.details?`<details><summary>Technical details</summary><pre>${esc(e.details)}</pre></details>`:""}</div>`).join("")||'<p class="hint">No log entries yet.</p>'}catch(e){}}
 $("logRef").onclick=loadLogs;
 $("logClr").onclick=async()=>{await fetch("/api/logs-clear",{method:"POST"});loadLogs()};
-$("logCopy").onclick=async()=>{const t=(window._logs||[]).map(e=>`${e.time} ${e.level.toUpperCase()} ${e.source}: ${e.message}${e.hint?"\nHint: "+e.hint:""}${e.details?"\n"+e.details:""}`).join("\n\n");try{await navigator.clipboard.writeText(t);$("logCopy").textContent="Copied";setTimeout(()=>$("logCopy").textContent="Copy log",1400)}catch(e){}};
+$("logCopy").onclick=async()=>{const t=(window._logs||[]).map(e=>`${e.time} ${e.level.toUpperCase()} ${e.source}: ${e.message}${e.hint?"\nHint: "+e.hint:""}`).join("\n\n");try{await navigator.clipboard.writeText(t);$("logCopy").textContent="Copied";setTimeout(()=>$("logCopy").textContent="Copy log",1400)}catch(e){}};
 draw();loadLogs();
 </script>
 </body>
