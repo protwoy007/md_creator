@@ -1,0 +1,28 @@
+{
+  "name": "markitdown-web",
+  "version": "0.1.9",
+  "private": true,
+  "type": "module",
+  "description": "Utility tool for converting various files to Markdown",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check lib/converters.js",
+    "lint": "node --check server.js && node --check lib/converters.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "openai": "^7.82.1",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "unpdf": "^3.1.0",
+    "xlsx": "^0.18.5"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "MarkItDown",
+  "description": "Convert PDF, Word, PowerPoint, Excel, images, HTML, CSV, JSON, EPUB, ZIP, and more to Markdown in your browser.",
+  "requestFramePermissions": []
+}
