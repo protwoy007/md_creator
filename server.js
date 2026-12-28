@@ -123,6 +123,10 @@ app.get("/download/local-app", (_req, res) => {
   res.download(path.join(PUBLIC_DIR, "standalone.html"), "markitdown-local.html");
 });
 
+app.get("/download/start-bat", (_req, res) => {
+  res.download(path.join(__dirname, "start.bat"), "start.bat");
+});
+
 app.get("/download/local-server", async (_req, res, next) => {
   try {
     const zip = new JSZip();
@@ -132,27 +136,12 @@ app.get("/download/local-server", async (_req, res, next) => {
       "lib/converters.js",
       "public/index.html",
       "public/standalone.html",
-      ".env.example",
+      "start.bat",
+      ".gitignore",
+      "README.md",
     ]) {
       zip.file(rel, await fs.readFile(path.join(__dirname, rel)));
     }
-    zip.file(
-      "RUN-LOCALLY.txt",
-      [
-        "MarkItDown Local",
-        "================",
-        "",
-        "Option 1 (Zero install, offline):",
-        "  Double-click public/standalone.html to open directly in your browser.",
-        "",
-        "Option 2 (Local Node.js server with full PDF & URL support):",
-        "  1. Install Node.js 20+",
-        "  2. Run: npm install",
-        "  3. Run: npm start",
-        "  4. Open: http://localhost:3000",
-        "",
-      ].join("\n")
-    );
     const buf = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
     res.setHeader("Content-Type", "application/zip");
     res.setHeader("Content-Disposition", 'attachment; filename="markitdown-local-server.zip"');
